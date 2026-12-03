@@ -235,3 +235,14 @@ h1 {
 .hidden {
   display: none;
 }
+/* Winning Message */
+#winMessage h2 {
+  color: #F8BBD0;
+  font-size: 38px;
+}
+
+#winMessage p {
+  color: white;
+  font-size: 20px;
+  text-align: center;
+}
