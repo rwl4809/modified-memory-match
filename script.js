@@ -1,6 +1,7 @@
 const winMessage = document.getElementById("winMessage");
 const winRestartButton = document.getElementById("winRestartButton");
-
+const winMessage = document.getElementById("winMessage");
+const winRestartButton = document.getElementById("winRestartButton");
 const cards = document.querySelectorAll(".card");
 
 let matched = 0;
@@ -73,7 +74,14 @@ function flipCard({ target: clickedCard }) {
 function matchCards(img1, img2) {
 
     if (img1 === img2) {
+matched++;
 
+if (matched === 8) {
+    clearInterval(timerInterval);
+    disableDeck = true;
+
+    winMessage.classList.remove("hidden");
+}
 // Player wins after matching all 8 pairs
 // Player wins after matching all 8 pairs
 if (matched === 8) {
@@ -147,8 +155,7 @@ function shuffleCard() {
 
 function restartGame() {
 
-    timeUpMessage.classList.add("hidden");
-    winMessage.classList.add("hidden");
+winRestartButton.addEventListener("click", restartGame);
 
     shuffleCard();
 
