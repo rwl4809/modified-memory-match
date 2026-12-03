@@ -237,6 +237,8 @@ h1 {
 }
 /* Winning Message */
 #winMessage h2 {
+/* Winning Message */
+#winMessage h2 {
   color: #F8BBD0;
   font-size: 38px;
 }
