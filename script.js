@@ -175,7 +175,7 @@ function shuffleCard() {
         const imgTag = card.querySelector(".back-view img");
 
         // Your images use WEBP format
-        imgTag.src = `images/img-${arr[index]}.webp`;
+       imgTag.src = `images/img-${arr[index]}.png`;
 
         imgTag.alt = `Matching game symbol ${arr[index]}`;
     });
