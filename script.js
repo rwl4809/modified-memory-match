@@ -156,6 +156,7 @@ function restartGame() {
 }
 
 // Restart button
+restartButton.addEventListener("click", restartGame);
 winRestartButton.addEventListener("click", restartGame);
 // Start game
 shuffleCard();
