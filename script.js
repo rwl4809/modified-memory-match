@@ -1,3 +1,5 @@
+const winMessage = document.getElementById("winMessage");
+const winRestartButton = document.getElementById("winRestartButton");
 
 const cards = document.querySelectorAll(".card");
 
