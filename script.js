@@ -1,21 +1,25 @@
-const winMessage = document.getElementById("winMessage");
-const winRestartButton = document.getElementById("winRestartButton");
-const winMessage = document.getElementById("winMessage");
-const winRestartButton = document.getElementById("winRestartButton");
+
 const cards = document.querySelectorAll(".card");
-
-let matched = 0;
-let cardOne, cardTwo;
-let disableDeck = false;
-
-let timeLeft = 60;
-let timerInterval;
 
 const timerDisplay = document.getElementById("timer");
 const timeUpMessage = document.getElementById("timeUpMessage");
-const restartButton = document.getElementById("restartButton");
+const winMessage = document.getElementById("winMessage");
 
-// Start countdown
+const restartButton = document.getElementById("restartButton");
+const winRestartButton = document.getElementById("winRestartButton");
+
+let matched = 0;
+let cardOne = null;
+let cardTwo = null;
+
+let disableDeck = false;
+let gameEnded = false;
+
+let timeLeft = 60;
+let timerInterval = null;
+
+
+// START THE TIMER
 function startTimer() {
     clearInterval(timerInterval);
 
@@ -25,145 +29,202 @@ function startTimer() {
     timerInterval = setInterval(() => {
         timeLeft--;
 
-        let minutes = Math.floor(timeLeft / 60);
-        let seconds = timeLeft % 60;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
 
         timerDisplay.textContent =
             String(minutes).padStart(2, "0") + ":" +
             String(seconds).padStart(2, "0");
 
         if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            disableDeck = true;
-
-            cards.forEach(card => {
-                card.removeEventListener("click", flipCard);
-            });
-
-            timeUpMessage.classList.remove("hidden");
+            endGame();
         }
+
     }, 1000);
 }
 
-// Flip cards
-function flipCard({ target: clickedCard }) {
 
-    if (
-        cardOne !== clickedCard &&
-        !disableDeck &&
-        !clickedCard.classList.contains("flip")
-    ) {
-        clickedCard.classList.add("flip");
+// END GAME WHEN TIME RUNS OUT
+function endGame() {
+    clearInterval(timerInterval);
 
-        if (!cardOne) {
-            cardOne = clickedCard;
-            return;
-        }
+    gameEnded = true;
+    disableDeck = true;
 
-        cardTwo = clickedCard;
-        disableDeck = true;
+    timeUpMessage.classList.remove("hidden");
 
-        let cardOneImg = cardOne.querySelector(".back-view img").src;
-        let cardTwoImg = cardTwo.querySelector(".back-view img").src;
-
-        matchCards(cardOneImg, cardTwoImg);
-    }
+    cards.forEach(card => {
+        card.setAttribute("aria-disabled", "true");
+    });
 }
 
-// Check matching cards
+
+// FLIP CARDS
+function flipCard(card) {
+
+    if (
+        gameEnded ||
+        disableDeck ||
+        card.classList.contains("flip") ||
+        card.classList.contains("matched")
+    ) {
+        return;
+    }
+
+    card.classList.add("flip");
+
+    if (!cardOne) {
+        cardOne = card;
+        return;
+    }
+
+    cardTwo = card;
+    disableDeck = true;
+
+    const imageOne = cardOne.querySelector(".back-view img").src;
+    const imageTwo = cardTwo.querySelector(".back-view img").src;
+
+    matchCards(imageOne, imageTwo);
+}
+
+
+// CHECK IF CARDS MATCH
 function matchCards(img1, img2) {
 
     if (img1 === img2) {
-matched++;
 
-if (matched === 8) {
-    clearInterval(timerInterval);
-    disableDeck = true;
-
-    winMessage.classList.remove("hidden");
-}
-// Player wins after matching all 8 pairs
-// Player wins after matching all 8 pairs
-if (matched === 8) {
-    clearInterval(timerInterval);
-
-    disableDeck = true;
-
-    cards.forEach(card => {
-        card.removeEventListener("click", flipCard);
-    });
-
-    winMessage.classList.remove("hidden");
-}
         matched++;
 
-        cardOne.removeEventListener("click", flipCard);
-        cardTwo.removeEventListener("click", flipCard);
+        cardOne.classList.add("matched");
+        cardTwo.classList.add("matched");
 
-        cardOne = cardTwo = null;
+        cardOne.removeAttribute("aria-disabled");
+        cardTwo.removeAttribute("aria-disabled");
+
+        cardOne = null;
+        cardTwo = null;
+
         disableDeck = false;
 
-        // All 8 pairs matched
+        // PLAYER WINS AFTER MATCHING ALL 8 PAIRS
         if (matched === 8) {
+
             clearInterval(timerInterval);
+
+            gameEnded = true;
+            disableDeck = true;
+
+            winMessage.classList.remove("hidden");
         }
 
         return;
     }
 
+
+    // INCORRECT MATCH
     setTimeout(() => {
+
+        if (gameEnded) return;
+
         cardOne.classList.add("shake");
         cardTwo.classList.add("shake");
-    }, 400);
+
+    }, 300);
+
 
     setTimeout(() => {
+
+        if (gameEnded) return;
+
         cardOne.classList.remove("shake", "flip");
         cardTwo.classList.remove("shake", "flip");
 
-        cardOne = cardTwo = null;
+        cardOne = null;
+        cardTwo = null;
+
         disableDeck = false;
-    }, 1200);
+
+    }, 1000);
 }
 
-// Shuffle cards
+
+// SHUFFLE CARDS
 function shuffleCard() {
 
     matched = 0;
-    disableDeck = false;
-    cardOne = cardTwo = null;
 
-    let arr = [
+    cardOne = null;
+    cardTwo = null;
+
+    disableDeck = false;
+
+    const arr = [
         1, 2, 3, 4, 5, 6, 7, 8,
         1, 2, 3, 4, 5, 6, 7, 8
     ];
 
-    // Shuffle array
+    // Randomize card order
     arr.sort(() => Math.random() - 0.5);
 
-    cards.forEach((card, i) => {
+    cards.forEach((card, index) => {
 
-        card.classList.remove("flip", "shake");
+        card.classList.remove("flip", "shake", "matched");
 
-        let imgTag = card.querySelector(".back-view img");
+        card.removeAttribute("aria-disabled");
 
-        imgTag.src = `images/img-${arr[i]}.png`;
+        const imgTag = card.querySelector(".back-view img");
 
-        card.removeEventListener("click", flipCard);
-        card.addEventListener("click", flipCard);
+        // Your images use WEBP format
+        imgTag.src = `images/img-${arr[index]}.webp`;
+
+        imgTag.alt = `Matching game symbol ${arr[index]}`;
     });
 }
 
+
+// RESTART GAME
 function restartGame() {
 
-winRestartButton.addEventListener("click", restartGame);
+    clearInterval(timerInterval);
 
+    // Hide both messages
+    timeUpMessage.classList.add("hidden");
+    winMessage.classList.add("hidden");
+
+    gameEnded = false;
+
+    // Shuffle cards and restart timer
     shuffleCard();
-
     startTimer();
 }
-// Restart button
+
+
+// BUTTON EVENT LISTENERS
 restartButton.addEventListener("click", restartGame);
+
 winRestartButton.addEventListener("click", restartGame);
-// Start game
+
+
+// CARD CLICK EVENTS
+cards.forEach(card => {
+
+    card.addEventListener("click", () => {
+        flipCard(card);
+    });
+
+    // Keyboard support
+    card.addEventListener("keydown", event => {
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            flipCard(card);
+        }
+
+    });
+
+});
+
+
+// START THE GAME
 shuffleCard();
 startTimer();
