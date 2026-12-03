@@ -74,6 +74,18 @@ function matchCards(img1, img2) {
 
     if (img1 === img2) {
 
+// Player wins after matching all 8 pairs
+if (matched === 8) {
+    clearInterval(timerInterval);
+
+    disableDeck = true;
+
+    cards.forEach(card => {
+        card.removeEventListener("click", flipCard);
+    });
+
+    winMessage.classList.remove("hidden");
+}
         matched++;
 
         cardOne.removeEventListener("click", flipCard);
@@ -136,6 +148,7 @@ function shuffleCard() {
 function restartGame() {
 
     timeUpMessage.classList.add("hidden");
+    winMessage.classList.add("hidden");
 
     shuffleCard();
 
@@ -143,8 +156,7 @@ function restartGame() {
 }
 
 // Restart button
-restartButton.addEventListener("click", restartGame);
-
+winRestartButton.addEventListener("click", restartGame);
 // Start game
 shuffleCard();
 startTimer();
