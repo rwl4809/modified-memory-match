@@ -75,6 +75,7 @@ function matchCards(img1, img2) {
     if (img1 === img2) {
 
 // Player wins after matching all 8 pairs
+// Player wins after matching all 8 pairs
 if (matched === 8) {
     clearInterval(timerInterval);
 
@@ -144,7 +145,6 @@ function shuffleCard() {
     });
 }
 
-// Restart game
 function restartGame() {
 
     timeUpMessage.classList.add("hidden");
@@ -154,7 +154,6 @@ function restartGame() {
 
     startTimer();
 }
-
 // Restart button
 restartButton.addEventListener("click", restartGame);
 winRestartButton.addEventListener("click", restartGame);
